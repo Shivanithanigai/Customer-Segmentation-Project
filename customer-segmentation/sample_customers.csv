@@ -1,0 +1,91 @@
+customer_id,age,gender,annual_income,purchase_frequency,avg_order_value,total_spent,days_since_last_purchase,segment
+C0001,34,Male,85000,9.2,620,5580,8,Champions
+C0002,28,Female,72000,8.5,580,4930,12,Champions
+C0003,41,Male,95000,10.1,720,7272,5,Champions
+C0004,36,Female,78000,7.8,490,3822,15,Champions
+C0005,45,Male,110000,11.2,810,9072,3,Champions
+C0006,32,Female,68000,8.0,550,4400,10,Champions
+C0007,39,Male,89000,9.5,660,6270,7,Champions
+C0008,29,Female,74000,7.2,500,3600,20,Champions
+C0009,43,Male,102000,10.5,750,7875,4,Champions
+C0010,37,Female,82000,8.8,600,5280,9,Champions
+C0011,31,Male,70000,8.3,530,4399,11,Champions
+C0012,46,Female,115000,11.0,800,8800,2,Champions
+C0013,35,Male,88000,9.0,640,5760,6,Champions
+C0014,40,Female,93000,10.2,700,7140,8,Champions
+C0015,27,Male,65000,7.5,470,3525,18,Champions
+C0016,48,Female,120000,12.0,850,10200,1,Champions
+C0017,33,Male,76000,8.1,560,4536,13,Champions
+C0018,38,Female,87000,9.3,650,6045,7,Champions
+C0019,42,Male,98000,10.0,720,7200,5,Champions
+C0020,30,Female,71000,7.9,510,4029,14,Champions
+C0021,44,Male,105000,10.8,780,8424,3,Champions
+C0022,36,Female,79000,8.6,590,5074,10,Champions
+C0023,29,Male,66000,7.3,480,3504,17,Champions
+C0024,50,Female,118000,11.5,830,9545,2,Champions
+C0025,34,Male,83000,8.9,620,5518,8,Champions
+C0026,47,Male,92000,5.5,380,2090,22,Loyal customers
+C0027,38,Female,70000,4.8,320,1536,35,Loyal customers
+C0028,52,Male,88000,6.2,410,2542,18,Loyal customers
+C0029,33,Female,65000,4.2,290,1218,42,Loyal customers
+C0030,41,Male,95000,5.8,370,2146,28,Loyal customers
+C0031,29,Female,60000,3.9,270,1053,50,Loyal customers
+C0032,44,Male,100000,6.5,430,2795,15,Loyal customers
+C0033,36,Female,72000,5.0,340,1700,30,Loyal customers
+C0034,55,Male,85000,6.8,450,3060,12,Loyal customers
+C0035,31,Female,63000,4.5,300,1350,38,Loyal customers
+C0036,48,Male,97000,6.0,390,2340,25,Loyal customers
+C0037,39,Female,74000,5.2,350,1820,33,Loyal customers
+C0038,26,Male,55000,3.6,250,900,55,Loyal customers
+C0039,57,Female,90000,7.0,460,3220,10,Loyal customers
+C0040,43,Male,92000,5.7,375,2138,27,Loyal customers
+C0041,35,Female,68000,4.6,310,1426,40,Loyal customers
+C0042,49,Male,98000,6.3,420,2646,20,Loyal customers
+C0043,32,Female,62000,4.0,280,1120,45,Loyal customers
+C0044,53,Male,87000,6.6,440,2904,16,Loyal customers
+C0045,27,Female,58000,3.8,260,988,52,Loyal customers
+C0046,42,Male,93000,5.6,365,2044,29,Loyal customers
+C0047,37,Female,71000,4.9,330,1617,36,Loyal customers
+C0048,60,Male,82000,6.9,455,3140,11,Loyal customers
+C0049,30,Female,61000,4.1,285,1169,43,Loyal customers
+C0050,45,Male,96000,5.9,385,2272,26,Loyal customers
+C0051,62,Female,78000,1.5,180,270,120,At-risk
+C0052,58,Male,72000,1.2,150,180,150,At-risk
+C0053,45,Female,65000,2.0,210,420,90,At-risk
+C0054,67,Male,58000,1.0,130,130,180,At-risk
+C0055,53,Female,70000,1.8,195,351,100,At-risk
+C0056,49,Male,62000,1.3,160,208,140,At-risk
+C0057,70,Female,55000,0.9,120,108,190,At-risk
+C0058,56,Male,68000,1.6,185,296,110,At-risk
+C0059,43,Female,73000,2.2,220,484,80,At-risk
+C0060,64,Male,60000,1.1,140,154,165,At-risk
+C0061,51,Female,67000,1.7,190,323,105,At-risk
+C0062,72,Male,52000,0.8,110,88,200,At-risk
+C0063,47,Female,74000,2.4,230,552,75,At-risk
+C0064,59,Male,63000,1.4,170,238,130,At-risk
+C0065,55,Female,69000,1.9,200,380,95,At-risk
+C0066,66,Male,57000,1.0,135,135,175,At-risk
+C0067,42,Female,75000,2.5,235,588,70,At-risk
+C0068,61,Male,64000,1.3,162,211,145,At-risk
+C0069,54,Female,71000,1.8,197,355,98,At-risk
+C0070,68,Male,59000,1.1,142,156,162,At-risk
+C0071,22,Female,38000,1.2,120,144,15,New customers
+C0072,19,Male,28000,1.0,95,95,8,New customers
+C0073,24,Female,42000,1.5,145,218,20,New customers
+C0074,21,Male,32000,1.1,105,116,12,New customers
+C0075,25,Female,45000,1.8,165,297,25,New customers
+C0076,20,Male,30000,1.0,98,98,6,New customers
+C0077,23,Female,40000,1.3,130,169,18,New customers
+C0078,26,Male,48000,2.0,175,350,30,New customers
+C0079,18,Female,25000,0.9,85,77,5,New customers
+C0080,27,Male,50000,2.2,185,407,35,New customers
+C0081,22,Female,37000,1.1,112,123,10,New customers
+C0082,24,Male,44000,1.6,152,243,22,New customers
+C0083,19,Female,27000,1.0,92,92,7,New customers
+C0084,28,Male,52000,2.3,190,437,38,New customers
+C0085,21,Female,33000,1.2,118,142,14,New customers
+C0086,25,Male,46000,1.7,158,269,27,New customers
+C0087,23,Female,39000,1.4,136,190,19,New customers
+C0088,20,Male,29000,1.0,96,96,9,New customers
+C0089,26,Female,47000,1.9,170,323,32,New customers
+C0090,22,Male,35000,1.3,125,163,16,New customers

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Segmentation Dashboard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --blue: #378ADD; --blue-bg: #E6F1FB; --blue-dark: #0C447C;
+      --green: #1D9E75; --green-bg: #E1F5EE; --green-dark: #085041;
+      --amber: #EF9F27; --amber-bg: #FAEEDA; --amber-dark: #633806;
+      --purple: #534AB7; --purple-bg: #EEEDFE; --purple-dark: #26215C;
+      --radius: 10px; --radius-sm: 6px;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .header-left h1 { font-size: 18px; font-weight: 600; }
+    .header-left p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    select, button { font-size: 13px; padding: 7px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+    button.primary { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 500; }
+    button:hover { opacity: 0.85; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+    /* Upload */
+    .info-banner { background: #E6F1FB; border: 1px solid #b5d4f4; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; color: #0C447C; margin-bottom: 1rem; }
+    .upload-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 2.5rem 1rem; text-align: center; cursor: pointer; transition: background 0.15s; margin-bottom: 1rem; }
+    .upload-zone:hover, .upload-zone.drag { background: #f0f4ff; border-color: var(--blue); }
+    .upload-zone h3 { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+    .upload-zone p { font-size: 13px; color: var(--muted); }
+    .upload-actions { display: flex; justify-content: center; gap: 12px; margin-top: 1rem; }
+
+    /* KPIs */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; }
+    .kpi-card .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-card .value { font-size: 24px; font-weight: 600; }
+    .kpi-card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Segment cards */
+    .seg-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+    .seg-card { border-radius: var(--radius); padding: 1rem 1.1rem; border: 1.5px solid transparent; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+    .seg-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .seg-card.active { border-width: 2px; }
+    .seg-card .seg-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .seg-card .seg-count { font-size: 26px; font-weight: 700; }
+    .seg-card .seg-pct { font-size: 12px; margin-top: 2px; }
+    .seg-card .seg-tags { margin-top: 8px; font-size: 11px; }
+
+    /* Charts */
+    .charts-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+    .chart-card h3 { font-size: 14px; font-weight: 500; color: var(--muted); margin-bottom: 1rem; }
+
+    /* Traits */
+    .trait-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+    .trait-label { min-width: 100px; color: var(--muted); }
+    .trait-bar-bg { flex: 1; background: #f0f0f0; border-radius: 4px; height: 7px; }
+    .trait-bar { height: 7px; border-radius: 4px; transition: width 0.4s ease; }
+    .trait-val { min-width: 30px; text-align: right; color: var(--muted); font-size: 12px; }
+
+    /* Table */
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem; overflow-x: auto; }
+    .table-card h3 { font-size: 14px; font-weight: 500; color: var(--muted); margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 500; }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+
+    footer { text-align: center; font-size: 12px; color: var(--muted); padding: 2rem; }
+
+    @media(max-width:700px) { .charts-2 { grid-template-columns: 1fr; } header { padding: 1rem; } main { padding: 1rem; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Customer Segmentation Dashboard</h1>
+    <p id="data-label">No data loaded — upload a file or use sample data</p>
+  </div>
+  <div class="header-actions">
+    <button id="reset-btn" style="display:none" onclick="resetAll()">&#8635; Reset</button>
+    <button class="primary" onclick="document.getElementById('file-input').click()">&#8593; Upload CSV / Excel</button>
+    <input type="file" id="file-input" accept=".csv,.xlsx,.xls" style="display:none" onchange="handleFile(this.files[0])">
+    <button onclick="loadSample()">Use sample data</button>
+  </div>
+</header>
+
+<main>
+  <!-- Upload section -->
+  <div id="upload-section">
+    <div class="info-banner">
+      &#8505; Expected columns: <strong>customer_id</strong>, <strong>age</strong>, <strong>gender</strong>, <strong>annual_income</strong>, <strong>purchase_frequency</strong>, <strong>avg_order_value</strong>, <strong>total_spent</strong>, <strong>days_since_last_purchase</strong>
+    </div>
+    <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+      <h3>Drop your CSV or Excel file here</h3>
+      <p>or click to browse — supports .csv and .xlsx</p>
+    </div>
+    <div class="upload-actions">
+      <button class="primary" onclick="loadSample()">&#9654; Try with sample data</button>
+    </div>
+  </div>
+
+  <!-- Dashboard (shown after data load) -->
+  <div id="dashboard" style="display:none">
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="label">Total customers</div><div class="value" id="kpi-total">—</div><div class="sub" id="kpi-seg-count"></div></div>
+      <div class="kpi-card"><div class="label">Avg order value</div><div class="value" id="kpi-aov">—</div><div class="sub">per transaction</div></div>
+      <div class="kpi-card"><div class="label">Avg purchase freq</div><div class="value" id="kpi-freq">—</div><div class="sub">per year</div></div>
+      <div class="kpi-card"><div class="label">Avg total spent</div><div class="value" id="kpi-ltv">—</div><div class="sub">lifetime value</div></div>
+      <div class="kpi-card"><div class="label">Highest value segment</div><div class="value" style="font-size:15px;padding-top:4px" id="kpi-top-seg">—</div><div class="sub" id="kpi-top-seg-sub"></div></div>
+    </div>
+
+    <!-- Segment cards -->
+    <div class="seg-cards" id="seg-cards"></div>
+
+    <!-- Charts row 1 -->
+    <div class="charts-2">
+      <div class="chart-card">
+        <h3>Revenue share by segment</h3>
+        <div style="position:relative;height:220px"><canvas id="donutChart" role="img" aria-label="Donut chart of revenue share by segment">Revenue by segment.</canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Avg order value vs purchase frequency</h3>
+        <div style="position:relative;height:220px"><canvas id="bubbleChart" role="img" aria-label="Bubble chart of order value vs frequency per segment">Order value vs frequency.</canvas></div>
+      </div>
+    </div>
+
+    <!-- Charts row 2 -->
+    <div class="charts-2">
+      <div class="chart-card">
+        <h3>Avg total spent by segment</h3>
+        <div style="position:relative;height:220px"><canvas id="ltvChart" role="img" aria-label="Bar chart of average total spend by segment">Total spent by segment.</canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Segment trait profile</h3>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px" id="trait-title">Click a segment card above to view profile</p>
+        <div id="trait-bars"></div>
+      </div>
+    </div>
+
+    <!-- Age chart -->
+    <div class="chart-card" style="margin-bottom:16px">
+      <h3>Age distribution by segment</h3>
+      <div style="position:relative;height:240px"><canvas id="ageChart" role="img" aria-label="Grouped bar chart of age distribution across segments">Age distribution.</canvas></div>
+    </div>
+
+    <!-- Customer table -->
+    <div class="table-card">
+      <h3>Customer segment summary</h3>
+      <table>
+        <thead><tr><th>Segment</th><th>Customers</th><th>% Share</th><th>Avg order value</th><th>Avg frequency</th><th>Avg total spent</th><th>Avg days inactive</th></tr></thead>
+        <tbody id="summary-tbody"></tbody>
+      </table>
+    </div>
+
+  </div>
+</main>
+
+<footer>Customer Segmentation Dashboard &mdash; Built with HTML, Chart.js &amp; SheetJS</footer>
+
+<script>
+const SEG_COLORS = ['#378ADD','#1D9E75','#EF9F27','#534AB7','#D85A30','#D4537E'];
+const SEG_BGS    = ['#E6F1FB','#E1F5EE','#FAEEDA','#EEEDFE','#FAECE7','#FBEAF0'];
+const SEG_DARKS  = ['#0C447C','#085041','#633806','#26215C','#4A1B0C','#4B1528'];
+let charts = {};
+
+/* Drag & drop */
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+function handleFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (ext === 'csv') {
+    const r = new FileReader(); r.onload = e => processRows(csvParse(e.target.result), file.name); r.readAsText(file);
+  } else {
+    const r = new FileReader(); r.onload = e => {
+      const wb = XLSX.read(e.target.result, { type:'array' });
+      processRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval:'' }), file.name);
+    }; r.readAsArrayBuffer(file);
+  }
+}
+
+function csvParse(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim().replace(/"/g,'').toLowerCase());
+  return lines.slice(1).map(line => {
+    const vals = line.split(',').map(v => v.trim().replace(/"/g,''));
+    const obj = {}; headers.forEach((h,i) => obj[h] = vals[i]||''); return obj;
+  });
+}
+
+function col(sample, candidates) {
+  const keys = Object.keys(sample).map(k=>k.toLowerCase());
+  for (const c of candidates) { const m = keys.find(k=>k.includes(c)); if (m) return Object.keys(sample).find(k=>k.toLowerCase()===m); }
+  return null;
+}
+
+function processRows(rawRows, filename) {
+  if (!rawRows.length) return alert('No data found.');
+  const s = rawRows[0];
+  const ageCol   = col(s, ['age']);
+  const incCol   = col(s, ['income','salary']);
+  const freqCol  = col(s, ['freq','frequency','purchase_freq']);
+  const aovCol   = col(s, ['avg_order','order_value','aov','avg_purchase']);
+  const spentCol = col(s, ['total_spent','spent','ltv','total_purchase','lifetime']);
+  const recCol   = col(s, ['days_since','recency','last_purchase','inactive']);
+  const genderCol= col(s, ['gender','sex']);
+  const segCol   = col(s, ['segment','cluster','group','tier']);
+
+  const data = rawRows.map(r => ({
+    age:      ageCol    ? parseInt(r[ageCol])    || 30   : 30,
+    gender:   genderCol ? String(r[genderCol])          : 'Unknown',
+    income:   incCol    ? parseFloat(String(r[incCol]).replace(/[$,]/g,'')) || 0 : 0,
+    freq:     freqCol   ? parseFloat(r[freqCol])  || 1   : 1,
+    aov:      aovCol    ? parseFloat(String(r[aovCol]).replace(/[$,]/g,''))  || 0 : 0,
+    spent:    spentCol  ? parseFloat(String(r[spentCol]).replace(/[$,]/g,''))|| 0 : 0,
+    recency:  recCol    ? parseInt(r[recCol])     || 30  : 30,
+    segment:  segCol    ? String(r[segCol])              : null,
+  })).filter(r => r.aov > 0 || r.spent > 0 || r.freq > 0);
+
+  if (!data.length) return alert('Could not parse customer data. Please check the column names.');
+
+  // Auto-segment using RFM if no segment column
+  const rows = segCol ? data : autoSegment(data);
+  document.getElementById('data-label').textContent = filename + ' · ' + rows.length + ' customers';
+  render(rows);
+  document.getElementById('upload-section').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('reset-btn').style.display = '';
+}
+
+function autoSegment(data) {
+  // Simple RFM scoring
+  const maxFreq  = Math.max(...data.map(d=>d.freq));
+  const maxSpent = Math.max(...data.map(d=>d.spent));
+  const maxAov   = Math.max(...data.map(d=>d.aov));
+  return data.map(d => {
+    const r = 1 - Math.min(d.recency, 365) / 365;
+    const f = d.freq / (maxFreq || 1);
+    const m = (d.spent / (maxSpent || 1) + d.aov / (maxAov || 1)) / 2;
+    const score = (r * 0.3 + f * 0.35 + m * 0.35);
+    let segment;
+    if (score >= 0.70)      segment = 'Champions';
+    else if (score >= 0.50) segment = 'Loyal customers';
+    else if (score >= 0.30) segment = 'At-risk';
+    else                    segment = 'New customers';
+    return { ...d, segment };
+  });
+}
+
+function render(rows) {
+  const segNames = [...new Set(rows.map(r=>r.segment))];
+  const segs = segNames.map((name, i) => {
+    const members = rows.filter(r=>r.segment===name);
+    return {
+      name, i,
+      count:   members.length,
+      pct:     Math.round(members.length / rows.length * 100),
+      avgAov:  Math.round(members.reduce((s,r)=>s+r.aov,0) / members.length),
+      avgFreq: +(members.reduce((s,r)=>s+r.freq,0) / members.length).toFixed(1),
+      avgSpent:Math.round(members.reduce((s,r)=>s+r.spent,0) / members.length),
+      avgRec:  Math.round(members.reduce((s,r)=>s+r.recency,0) / members.length),
+      avgAge:  Math.round(members.reduce((s,r)=>s+r.age,0) / members.length),
+      totalSpent: members.reduce((s,r)=>s+r.spent, 0),
+      members,
+    };
+  }).sort((a,b)=>b.avgSpent-a.avgSpent);
+
+  const totalCustomers = rows.length;
+  const avgAov   = Math.round(rows.reduce((s,r)=>s+r.aov,0) / rows.length);
+  const avgFreq  = +(rows.reduce((s,r)=>s+r.freq,0) / rows.length).toFixed(1);
+  const avgSpent = Math.round(rows.reduce((s,r)=>s+r.spent,0) / rows.length);
+  const topSeg   = segs[0];
+
+  document.getElementById('kpi-total').textContent    = totalCustomers.toLocaleString();
+  document.getElementById('kpi-seg-count').textContent = segs.length + ' segments identified';
+  document.getElementById('kpi-aov').textContent      = '$' + avgAov.toLocaleString();
+  document.getElementById('kpi-freq').textContent     = avgFreq + 'x';
+  document.getElementById('kpi-ltv').textContent      = '$' + avgSpent.toLocaleString();
+  document.getElementById('kpi-top-seg').textContent  = topSeg.name;
+  document.getElementById('kpi-top-seg-sub').textContent = '$' + topSeg.avgSpent.toLocaleString() + ' avg spend';
+
+  // Segment cards
+  document.getElementById('seg-cards').innerHTML = segs.map((s,i) => `
+    <div class="seg-card" id="segcard-${i}" style="background:${SEG_BGS[i]||'#f0f0f0'}; border-color:${SEG_COLORS[i]||'#ccc'}" onclick="showTraits(${i})">
+      <div class="seg-name" style="color:${SEG_DARKS[i]||'#333'}">${s.name}</div>
+      <div class="seg-count" style="color:${SEG_DARKS[i]||'#333'}">${s.count.toLocaleString()}</div>
+      <div class="seg-pct" style="color:${SEG_COLORS[i]||'#666'}">${s.pct}% of base</div>
+      <div class="seg-tags" style="color:${SEG_COLORS[i]||'#666'}">Avg $${s.avgSpent.toLocaleString()} spent</div>
+    </div>`).join('');
+
+  // Charts
+  destroyAll();
+
+  const totalSpentAll = segs.reduce((s,sg)=>s+sg.totalSpent,0);
+  charts.donut = new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: { labels: segs.map(s=>s.name), datasets: [{ data: segs.map(s=>Math.round(s.totalSpent/totalSpentAll*100)), backgroundColor: SEG_COLORS.slice(0,segs.length), borderWidth:2, borderColor:'#fff', hoverOffset:4 }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{size:11}, boxWidth:12, padding:10 } } }, cutout:'62%' }
+  });
+
+  charts.bubble = new Chart(document.getElementById('bubbleChart'), {
+    type: 'bubble',
+    data: { datasets: segs.map((s,i) => ({ label: s.name, data:[{x: s.avgFreq, y: s.avgAov, r: Math.max(8, Math.min(22, s.count/rows.length*60))}], backgroundColor: SEG_COLORS[i]+'99', borderColor: SEG_COLORS[i], borderWidth:1.5 })) },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, layout:{ padding:12 },
+      scales: { x:{ title:{display:true, text:'Avg purchase frequency (yearly)', font:{size:11}}, min:0, ticks:{font:{size:11}}, grid:{color:'rgba(128,128,128,0.1)'} }, y:{ title:{display:true, text:'Avg order value ($)', font:{size:11}}, min:0, ticks:{font:{size:11}, callback:v=>'$'+v}, grid:{color:'rgba(128,128,128,0.1)'} } }
+    }
+  });
+
+  charts.ltv = new Chart(document.getElementById('ltvChart'), {
+    type: 'bar',
+    data: { labels: segs.map(s=>s.name.length>13?s.name.slice(0,12)+'…':s.name), datasets: [{ data: segs.map(s=>s.avgSpent), backgroundColor: SEG_COLORS.slice(0,segs.length), borderRadius:4 }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ y:{ ticks:{callback:v=>'$'+v.toLocaleString(), font:{size:11}}, grid:{color:'rgba(128,128,128,0.1)'}}, x:{ ticks:{font:{size:11}}, grid:{display:false} } } }
+  });
+
+  // Age chart
+  const ageBuckets = ['18–24','25–34','35–44','45–54','55+'];
+  function ageBucket(age) {
+    if (age<25) return 0; if (age<35) return 1; if (age<45) return 2; if (age<55) return 3; return 4;
+  }
+  charts.age = new Chart(document.getElementById('ageChart'), {
+    type: 'bar',
+    data: { labels: ageBuckets, datasets: segs.map((s,i) => ({
+      label: s.name,
+      data: ageBuckets.map((_,b) => s.members.filter(m=>ageBucket(m.age)===b).length),
+      backgroundColor: SEG_COLORS[i], borderRadius:2
+    }))},
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{size:11}, boxWidth:12, padding:10 } } }, scales:{ y:{ ticks:{font:{size:11}}, grid:{color:'rgba(128,128,128,0.1)'}}, x:{ ticks:{font:{size:11}}, grid:{display:false} } } }
+  });
+
+  // Summary table
+  document.getElementById('summary-tbody').innerHTML = segs.map((s,i) => `
+    <tr>
+      <td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:${SEG_COLORS[i]};display:inline-block"></span>${s.name}</span></td>
+      <td>${s.count.toLocaleString()}</td>
+      <td>${s.pct}%</td>
+      <td>$${s.avgAov.toLocaleString()}</td>
+      <td>${s.avgFreq}x / yr</td>
+      <td>$${s.avgSpent.toLocaleString()}</td>
+      <td>${s.avgRec} days</td>
+    </tr>`).join('');
+
+  // Show first segment traits
+  window._segs = segs;
+  showTraits(0);
+}
+
+function showTraits(i) {
+  const segs = window._segs;
+  if (!segs || !segs[i]) return;
+  const s = segs[i];
+  const max = (arr) => Math.max(...arr.map(sg=>sg[arr[0]]) ) || 1;
+  const allSegs = segs;
+  const traits = [
+    { label: 'Avg order value', val: s.avgAov, max: Math.max(...allSegs.map(sg=>sg.avgAov))||1, fmt: v=>'$'+v },
+    { label: 'Purchase freq',   val: s.avgFreq, max: Math.max(...allSegs.map(sg=>sg.avgFreq))||1, fmt: v=>v+'x' },
+    { label: 'Total spent',     val: s.avgSpent, max: Math.max(...allSegs.map(sg=>sg.avgSpent))||1, fmt: v=>'$'+v.toLocaleString() },
+    { label: 'Recency (inv)',   val: Math.max(0, 365 - s.avgRec), max: 365, fmt: v=>s.avgRec+' days ago' },
+    { label: 'Avg age',         val: s.avgAge, max: 70, fmt: v=>v+' yrs' },
+  ];
+  document.getElementById('trait-title').textContent = s.name + ' — trait profile';
+  document.getElementById('trait-bars').innerHTML = traits.map(t => `
+    <div class="trait-row">
+      <div class="trait-label">${t.label}</div>
+      <div class="trait-bar-bg"><div class="trait-bar" style="width:${Math.round(t.val/t.max*100)}%; background:${SEG_COLORS[i]||'#378ADD'}"></div></div>
+      <div class="trait-val">${t.fmt(Math.round(t.val))}</div>
+    </div>`).join('');
+
+  // Highlight active card
+  document.querySelectorAll('.seg-card').forEach((el,j) => {
+    el.style.boxShadow = j===i ? '0 0 0 2px ' + SEG_COLORS[i] : '';
+  });
+}
+
+function destroyAll() { Object.values(charts).forEach(c => c && c.destroy()); charts = {}; }
+
+function resetAll() {
+  destroyAll();
+  document.getElementById('upload-section').style.display = 'block';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('reset-btn').style.display = 'none';
+  document.getElementById('data-label').textContent = 'No data loaded — upload a file or use sample data';
+  document.getElementById('file-input').value = '';
+}
+
+/* Sample data generator */
+function loadSample() {
+  const segs = [
+    { name:'Champions',       n:300, freqR:[6,12],  aovR:[400,800],  spentR:[3000,8000], recR:[1,30],   ageR:[28,45] },
+    { name:'Loyal customers', n:350, freqR:[3,7],   aovR:[200,450],  spentR:[1500,4000], recR:[15,60],  ageR:[30,55] },
+    { name:'At-risk',         n:270, freqR:[1,3],   aovR:[100,300],  spentR:[500,2000],  recR:[60,200], ageR:[35,65] },
+    { name:'New customers',   n:260, freqR:[1,2],   aovR:[80,250],   spentR:[80,600],    recR:[1,45],   ageR:[18,38] },
+  ];
+  const rows = [];
+  let id = 1;
+  const genders = ['Male','Female','Non-binary'];
+  segs.forEach(s => {
+    for (let i=0; i<s.n; i++) {
+      const freq  = +(rnd(s.freqR[0], s.freqR[1])).toFixed(1);
+      const aov   = Math.round(rnd(s.aovR[0],  s.aovR[1]));
+      const spent = Math.round(rnd(s.spentR[0], s.spentR[1]));
+      const rec   = Math.round(rnd(s.recR[0],   s.recR[1]));
+      const age   = Math.round(rnd(s.ageR[0],   s.ageR[1]));
+      rows.push({ customer_id:'C'+String(id++).padStart(4,'0'), age, gender: genders[Math.floor(Math.random()*3)], annual_income: Math.round(rnd(30000,120000)), purchase_frequency: freq, avg_order_value: aov, total_spent: spent, days_since_last_purchase: rec, segment: s.name });
+    }
+  });
+  processRows(rows, 'sample_customers.csv');
+}
+
+function rnd(min, max) { return min + Math.random() * (max - min); }
+</script>
+</body>
+</html>
